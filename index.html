@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Print Cost &amp; Price Calculator for Etsy Sellers (2026)</title>
+<meta name="claude:search" content="A 3D print cost and selling price calculator. Enter filament, print time, printer, labor and marketplace to see the true cost per print and the price to charge after Etsy, eBay, Amazon Handmade or Shopify fees. A clean form beside a sticky result card with a cost breakdown bar.">
+<meta name="description" content="Free 3D print cost calculator: filament, electricity, machine wear, failed prints, labor and Etsy / eBay fees. Get the true cost and the price to charge for a target profit.">
+<link rel="canonical" href="https://kubaflo.github.io/3d-print-price-calculator/">
+<meta property="og:title" content="3D Print Cost & Price Calculator for Sellers">
+<meta property="og:description" content="True cost per print and the right selling price after Etsy fees.">
+<meta property="og:type" content="website">
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1f23;--muted:#5d636e;--line:#e3e4e8;--acc:#0b6e4f;--acc2:#e8f4ef;--warn:#9a3412}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}
+h1{font-size:clamp(1.6rem,3.2vw,2.3rem);line-height:1.2;margin:0 0 6px}
+.lede{color:var(--muted);margin:0 0 24px;max-width:720px}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:650;margin-bottom:10px;font-size:.95rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:block;font-size:.88rem;color:var(--muted)}
+input,select{width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--ink);background:#fff}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:0;border-color:var(--acc)}
+.result{position:sticky;top:16px}
+.big{font-size:2.4rem;font-weight:750;color:var(--acc);line-height:1.1}
+.sub{color:var(--muted);font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.93rem;margin-top:12px}
+td{padding:6px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+tr.total td{font-weight:700;border-bottom:0}
+.pill{display:inline-block;background:var(--acc2);color:var(--acc);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600}
+.neg{color:var(--warn)}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:14px;background:var(--line)}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:0}
+article{max-width:760px;margin:40px auto 0}
+article h2{font-size:1.4rem;margin-top:36px}
+article h3{font-size:1.08rem;margin-bottom:4px}
+.aff{border:1px dashed var(--line);border-radius:10px;padding:14px;margin-top:16px;font-size:.92rem}
+footer{color:var(--muted);font-size:.85rem;padding:40px 20px;border-top:1px solid var(--line);margin-top:48px}
+footer a{color:var(--muted)}
+button.link{background:none;border:0;color:var(--acc);font:inherit;cursor:pointer;padding:0;text-decoration:underline}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"3D Print Cost & Price Calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Calculates the true cost of a 3D print including filament, electricity, machine depreciation, failed prints, labor and marketplace fees, and suggests a selling price."}
+</script>
+</head>
+<body>
+<header>
+  <h1>3D Print Cost &amp; Selling Price Calculator</h1>
+  <p class="lede">Most 3D print calculators stop at filament. This one adds electricity, machine wear, failed prints, your time, packaging and <strong>Etsy, eBay or Shopify fees</strong> — then tells you what to charge to hit your profit target.</p>
+</header>
+<main>
+<div class="grid">
+<form class="card" id="f" autocomplete="off" onsubmit="return false">
+  <fieldset>
+    <legend>Material</legend>
+    <div class="row">
+      <label>Filament
+        <select id="mat">
+          <option value="20">PLA</option>
+          <option value="22">PETG</option>
+          <option value="22">ABS</option>
+          <option value="28">ASA</option>
+          <option value="35">TPU</option>
+          <option value="30">PLA silk / specialty</option>
+          <option value="custom">Custom</option>
+        </select>
+      </label>
+      <label>Spool price ($)<input id="spool" type="number" step="0.01" min="0" value="20"></label>
+      <label>Spool weight (g)<input id="spoolg" type="number" min="1" value="1000"></label>
+      <label>Filament used (g)<input id="grams" type="number" step="0.1" min="0" value="85"></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Machine &amp; power</legend>
+    <div class="row">
+      <label>Print time (hours)<input id="hrs" type="number" step="0.1" min="0" value="5.5"></label>
+      <label>Printer
+        <select id="printer">
+          <option value="105">Bambu Lab P1S / X1C</option>
+          <option value="95">Bambu Lab A1</option>
+          <option value="80">Bambu Lab A1 mini</option>
+          <option value="85">Prusa MK4 / MK4S</option>
+          <option value="100">Creality Ender 3 (V2 / V3 SE)</option>
+          <option value="custom">Custom</option>
+        </select>
+      </label>
+      <label>Avg. power draw (W)<input id="watts" type="number" min="0" value="105"></label>
+      <label>Electricity ($/kWh)<input id="kwh" type="number" step="0.001" min="0" value="0.18"></label>
+      <label>Printer price ($)<input id="pprice" type="number" min="0" value="700"></label>
+      <label>Expected life (hours)<input id="plife" type="number" min="1" value="5000"></label>
+      <label>Maintenance ($/hour)<input id="maint" type="number" step="0.01" min="0" value="0.05"></label>
+      <label>Failed-print rate (%)<input id="fail" type="number" step="1" min="0" max="90" value="8"></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Labor &amp; extras</legend>
+    <div class="row">
+      <label>Your time (minutes)<input id="lmin" type="number" min="0" value="20"></label>
+      <label>Hourly rate ($)<input id="lrate" type="number" min="0" value="20"></label>
+      <label>Packaging ($)<input id="pack" type="number" step="0.01" min="0" value="1.20"></label>
+      <label>Other parts / paint ($)<input id="other" type="number" step="0.01" min="0" value="0"></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Where you sell</legend>
+    <div class="row">
+      <label>Platform
+        <select id="plat">
+          <option value="etsy">Etsy (US)</option>
+          <option value="etsyads">Etsy + Offsite Ads sale</option>
+          <option value="ebay">eBay (most categories)</option>
+          <option value="handmade">Amazon Handmade</option>
+          <option value="shopify">Own shop (Shopify Payments)</option>
+          <option value="none">In person / no fees</option>
+        </select>
+      </label>
+      <label>Shipping you charge ($)<input id="ship" type="number" step="0.01" min="0" value="0"></label>
+      <label>Target profit margin (%)<input id="margin" type="number" min="0" max="90" value="40"></label>
+      <label>Quantity per order<input id="qty" type="number" min="1" value="1"></label>
+    </div>
+    <p class="sub" id="feenote"></p>
+  </fieldset>
+</form>
+
+<aside class="card result" aria-live="polite">
+  <span class="pill">Suggested price</span>
+  <div class="big" id="price">$0.00</div>
+  <div class="sub" id="pricesub"></div>
+  <table>
+    <tbody id="tbl"></tbody>
+  </table>
+  <div class="bar" id="bar"></div>
+  <div class="legend" id="leg"></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+  <label>Already have a price? Enter it ($)<input id="have" type="number" step="0.01" min="0" placeholder="e.g. 24.99"></label>
+  <div id="haveout" class="sub" style="margin-top:8px"></div>
+  <p class="sub" style="margin-top:14px"><button class="link" id="copy" type="button">Copy link with these settings</button></p>
+</aside>
+</div>
+
+<article>
+  <div class="aff">
+    <strong>Cheaper filament = higher margin.</strong> Dropping from $25 to $16 per kg on a 100 g print saves $0.90 per unit — often more than your electricity cost. <a href="#" rel="sponsored nofollow">Compare bulk PLA prices →</a>
+  </div>
+
+  <h2>How the true cost of a 3D print is calculated</h2>
+  <p>The calculator adds seven costs per unit:</p>
+  <ol>
+    <li><strong>Filament</strong> = grams used × (spool price ÷ spool grams).</li>
+    <li><strong>Electricity</strong> = print hours × average watts ÷ 1000 × price per kWh. A Bambu Lab P1S averages about 105 W on PLA, not its 1,000 W peak rating, which only applies briefly while heating.</li>
+    <li><strong>Machine depreciation</strong> = printer price ÷ expected life in hours × print hours.</li>
+    <li><strong>Maintenance</strong> — nozzles, build plates, belts, PTFE tubes — as a per-hour allowance.</li>
+    <li><strong>Failed prints</strong>: if 8% of prints fail, each good print carries 8.7% extra material, power and machine time (1 ÷ (1 − 0.08)).</li>
+    <li><strong>Labor</strong> — slicing, removing supports, sanding, packing.</li>
+    <li><strong>Packaging and extras</strong> — boxes, magnets, inserts, paint.</li>
+  </ol>
+  <p>Then it solves for the price where, <em>after</em> marketplace fees, your profit equals your target margin of the sale price.</p>
+
+  <h2>Etsy fees for 3D printed items</h2>
+  <p>Default Etsy US fees used here: $0.20 listing fee, 6.5% transaction fee on the item price plus shipping, and 3% + $0.25 payment processing. If a sale comes through Etsy Offsite Ads, an extra 15% applies (12% for shops above $10,000/year, capped at $100 per order). For comparison, eBay charges 13.6% plus $0.30–0.40 per order and Amazon Handmade 15% (minimum $0.30). Fees change — <a href="https://www.etsy.com/legal/fees/" rel="nofollow">check Etsy's fee page</a>.</p>
+
+  <h2>Frequently asked questions</h2>
+  <h3>How much should I charge for a 3D print?</h3>
+  <p>Start from true cost (not just filament), then price for a 30–50% profit margin after fees. Small decorative prints often cost $2–4 to make but sell for $15–30 because labor, fees and failures dominate.</p>
+  <h3>How much electricity does a 3D printer use?</h3>
+  <p>Typical FDM printers average 80–110 W while printing PLA (Bambu Lab P1S about 105 W, Prusa MK4 about 85 W) and more for ABS. A 6-hour print at 105 W uses 0.63 kWh — about $0.11 at $0.18/kWh.</p>
+  <h3>Is selling 3D prints on Etsy profitable?</h3>
+  <p>It can be, but fees take about 10–12% of each sale (25%+ on Offsite Ads sales). Use the "already have a price" box to see your real profit per order.</p>
+  <h3>Can I sell prints of other people's models?</h3>
+  <p>Only if the model's license allows commercial use. Many Printables and Thingiverse models are non-commercial; some designers sell commercial licenses.</p>
+</article>
+</main>
+<footer>
+  <p>Estimates only; check your platform's current fees. <a href="about.html">About</a> · <a href="privacy.html">Privacy</a></p>
+  <p>© 2026 3D Print Price Calculator</p>
+</footer>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How much should I charge for a 3D print?","acceptedAnswer":{"@type":"Answer","text":"Start from true cost (filament, electricity, machine wear, failures, labor, packaging), then price for a 30–50% profit margin after marketplace fees."}},
+{"@type":"Question","name":"How much electricity does a 3D printer use?","acceptedAnswer":{"@type":"Answer","text":"Typical FDM printers average 80–110 W while printing PLA. A 6-hour print at 105 W uses 0.63 kWh."}},
+{"@type":"Question","name":"Is selling 3D prints on Etsy profitable?","acceptedAnswer":{"@type":"Answer","text":"It can be, but Etsy fees take about 10–12% of each sale, and more on Offsite Ads sales. Calculate profit per order after fees."}}
+]}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+// fee(orderTotal) in dollars for one order; notes shown under the platform picker
+const FEES={
+  etsy:{f:t=>0.20+0.065*t+0.03*t+0.25,note:"Etsy: $0.20 listing + 6.5% transaction + 3% + $0.25 payment processing (on item + shipping)."},
+  etsyads:{f:t=>0.20+0.065*t+0.03*t+0.25+Math.min(0.15*t,100),note:"Etsy Offsite Ads sale: adds 15% of the order (max $100; 12% for shops over $10k/yr)."},
+  ebay:{f:t=>0.136*t+(t>10?0.40:0.30),note:"eBay: 13.6% final value fee + $0.30 per order ($0.40 over $10), most categories."},
+  handmade:{f:t=>Math.max(0.15*t,0.30),note:"Amazon Handmade: 15% referral fee, $0.30 minimum. Professional plan fee waived for approved Handmade sellers."},
+  shopify:{f:t=>0.029*t+0.30,note:"Shopify Payments: 2.9% + $0.30 (Basic plan). Excludes your monthly plan."},
+  none:{f:t=>0,note:"No platform fees."}
+};
+const ids=["mat","spool","spoolg","grams","hrs","printer","watts","kwh","pprice","plife","maint","fail","lmin","lrate","pack","other","plat","ship","margin","qty","have"];
+const n=id=>Math.max(0,parseFloat($(id).value)||0);
+const money=v=>(v<0?"−$":"$")+Math.abs(v).toFixed(2);
+
+$("mat").addEventListener("change",e=>{if(e.target.value!=="custom")$("spool").value=e.target.value;calc()});
+$("printer").addEventListener("change",e=>{if(e.target.value!=="custom")$("watts").value=e.target.value;calc()});
+
+function calc(){
+  const qty=Math.max(1,Math.round(n("qty")));
+  const failK=1/(1-Math.min(n("fail"),90)/100);
+  const filament=n("grams")*(n("spool")/Math.max(1,n("spoolg")))*failK;
+  const power=n("hrs")*n("watts")/1000*n("kwh")*failK;
+  const machine=(n("pprice")/Math.max(1,n("plife"))+n("maint"))*n("hrs")*failK;
+  const labor=n("lmin")/60*n("lrate");
+  const extras=n("other");
+  const pack=n("pack")/qty;
+  const unit=filament+power+machine+labor+extras+pack;
+  const f=FEES[$("plat").value];
+  $("feenote").textContent=f.note;
+  const shipAll=n("ship"), m=Math.min(n("margin"),90)/100;
+  // per-unit fees for a unit price p (order = qty units + shipping, which is passed through to the carrier)
+  const feeAt=p=>f.f(p*qty+shipAll)/qty;
+  // solve p - feeAt(p) - unit = m*p by bisection (fee functions are piecewise linear)
+  let lo=0,hi=1e6,price=NaN;
+  if(hi-feeAt(hi)-unit-m*hi>0){for(let i=0;i<80;i++){const mid=(lo+hi)/2;(mid-feeAt(mid)-unit-m*mid>0)?hi=mid:lo=mid}price=hi}
+  const fees=isFinite(price)?feeAt(price):0;
+  const profit=isFinite(price)?price-fees-unit:0;
+  $("price").textContent=isFinite(price)?money(price):"—";
+  $("pricesub").textContent=isFinite(price)?`per unit · profit ${money(profit)} (${(m*100).toFixed(0)}% margin) · true cost ${money(unit)}`:"Margin + fees exceed 100%. Lower the margin.";
+  const parts=[["Filament",filament,"#0b6e4f"],["Electricity",power,"#f59e0b"],["Machine wear",machine,"#6366f1"],["Labor",labor,"#0ea5e9"],["Packaging & extras",extras+pack,"#a3a3a3"],["Platform fees",fees,"#dc2626"]];
+  $("tbl").innerHTML=parts.map(([k,v])=>`<tr><td>${k}</td><td>${money(v)}</td></tr>`).join("")+
+    `<tr class="total"><td>Profit per unit</td><td>${money(profit)}</td></tr>`;
+  const tot=parts.reduce((a,p)=>a+p[1],0)+Math.max(profit,0)||1;
+  $("bar").innerHTML=parts.map(([k,v,c])=>`<span style="width:${v/tot*100}%;background:${c}" title="${k}"></span>`).join("")+`<span style="width:${Math.max(profit,0)/tot*100}%;background:#86efac" title="Profit"></span>`;
+  $("leg").innerHTML=parts.map(([k,,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join("")+`<span><i style="background:#86efac"></i>Profit</span>`;
+  const have=parseFloat($("have").value);
+  if(have>0){
+    const fh=feeAt(have), ph=have-fh-unit;
+    $("haveout").innerHTML=`At ${money(have)} you keep <strong class="${ph<0?"neg":""}">${money(ph)}</strong> per unit after ${money(fh)} fees — a ${(ph/have*100).toFixed(0)}% margin.`;
+  } else $("haveout").textContent="";
+}
+ids.forEach(id=>$(id).addEventListener("input",calc));
+// restore from URL
+const q=new URLSearchParams(location.search);
+ids.forEach(id=>{if(q.has(id))$(id).value=q.get(id)});
+$("copy").addEventListener("click",()=>{
+  const p=new URLSearchParams();ids.forEach(id=>{if($(id).value!=="")p.set(id,$(id).value)});
+  const url=location.origin+location.pathname+"?"+p;
+  navigator.clipboard?.writeText(url).then(()=>{$("copy").textContent="Link copied ✓"},()=>{history.replaceState(null,"",url)});
+});
+calc();
+</script>
+<script src="ads.js" defer></script>
+</body>
+</html>
